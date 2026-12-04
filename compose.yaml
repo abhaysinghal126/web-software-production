@@ -1,0 +1,44 @@
+# Deskspace — one stack per environment, selected by --env-file.
+# See .env.staging / .env.production for the per-environment values, and
+# RUNBOOK.md for the port plan.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-deskspace}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-deskspace_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-deskspace}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Init scripts run once, only when the volume is empty.
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    # No host port: the database is only reachable inside the compose network.
+
+  api:
+    build: ./server
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGUSER: ${POSTGRES_USER:-deskspace}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-deskspace_dev}
+      PGDATABASE: ${POSTGRES_DB:-deskspace}
+      PORT: "5000"
+    ports:
+      - "${API_HOST_PORT:-3001}:5000"
+    depends_on:
+      - db
+
+  web:
+    build: ./client
+    restart: unless-stopped
+    ports:
+      - "${WEB_HOST_PORT:-8080}:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
