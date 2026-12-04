@@ -159,3 +159,6 @@ This checks out the ref (detached HEAD) and rebuilds. To return to latest:
   confirmation of the port the campus proxy forwards `/` to.
 - Found and fixed while testing: `parseNewBooking(null)` crashed on
   destructuring — now returns a 400 instead of a 500.
+- Verified end-to-end locally with Docker Compose: both environments up
+  side by side, isolated volumes, API + SPA fallback + `/api` proxy all
+  returning 200.
