@@ -75,26 +75,44 @@ status checks: `server`, `client`, `compose`).
 - `ci.yml` — on every PR and push to `main`: server lint/test/build +
   Docker image build, client lint/build + Docker image build, compose
   config validation.
-- `deploy.yml`:
-  - push to `main` → **staging deploys automatically** over SSH.
+- `deploy.yml` — runs on a **self-hosted runner on the VM** (the VM has a
+  private IP `172.16.5.80` that GitHub-hosted runners cannot reach):
+  - push to `main` → **staging deploys automatically** (`docker compose up`
+    runs locally on the VM).
   - **production deploys only via manual `workflow_dispatch`**, gated by
     the GitHub `production` environment — add required reviewers in
     GitHub → Settings → Environments → `production`. Staging must be
     green before anyone opens that gate.
 
+### One-time VM setup
+
+```bash
+ssh student@172.16.5.80
+
+# Docker + compose plugin
+sudo apt update
+sudo apt install -y docker.io docker-compose-v2
+sudo usermod -aG docker student   # re-login afterwards
+
+# Self-hosted GitHub Actions runner:
+# repo → Settings → Actions → Runners → New self-hosted runner → Linux x64,
+# then on the VM:
+mkdir -p ~/actions-runner && cd ~/actions-runner
+# download + extract the runner, then:
+./config.sh --url https://github.com/<org>/<repo> --token <token>
+sudo ./svc.sh install student && sudo ./svc.sh start
+```
+
+The runner checks out the repo and runs `docker compose` itself — no SSH
+keys or app-dir secrets needed. `deploy/deploy.sh` remains for manual
+deploys over SSH.
+
 ### One-time GitHub setup
 
-Repo → Settings → Secrets and variables → Actions, add:
-
-- `VM_HOST` — VM IP/hostname
-- `VM_USER` — SSH user
-- `VM_SSH_KEY` — private key whose public half is in the VM user's
-  `authorized_keys`
-- `VM_APP_DIR` — absolute path of the cloned repo on the VM
-  (e.g. `/home/ubuntu/deskspace`)
-
-On the VM, once: `git clone <repo> $VM_APP_DIR`, install Docker +
-compose plugin, and make sure the deploy user can run `docker`.
+- Settings → Environments: create `staging` and `production`; on
+  `production` add **Required reviewers** (the promotion gate).
+- Settings → Branches: protect `main` — require a pull request and the
+  status checks `server`, `client`, `compose`.
 
 ## How to deploy
 
