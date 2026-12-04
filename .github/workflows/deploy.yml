@@ -1,0 +1,39 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  staging:
+    # Auto-deploys on every merge to main. Staging is internal (VPN only).
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Deploy staging on VM
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          script: |
+            cd ${{ secrets.VM_APP_DIR }}
+            ./deploy/deploy.sh staging
+
+  production:
+    # Manual gate: only runs when a human triggers this workflow, and only if
+    # the "production" GitHub environment has approved reviewers configured.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Deploy production on VM
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          script: |
+            cd ${{ secrets.VM_APP_DIR }}
+            ./deploy/deploy.sh production
