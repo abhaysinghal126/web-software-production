@@ -2,7 +2,7 @@ import type { BookingWithDetails, NewBooking } from "../types/booking";
 
 // Thin wrapper around the backend REST API. Nothing else in the app should
 // call `fetch` directly; this is the only place that knows the API's URL.
-const API_URL = "http://localhost:3001/api/bookings";
+const API_URL = "/api/bookings";
 
 export async function fetchBookings(
 	date: string,

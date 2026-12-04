@@ -1,5 +1,5 @@
 // Thin wrapper around the office-manager (admin) endpoints.
-const API_URL = "http://localhost:3001/api/admin";
+const API_URL = "/api/admin";
 
 export type AdminSession = { token: string; username: string };
 
@@ -29,9 +29,7 @@ export async function login(
 	return body;
 }
 
-export async function fetchAllBookings(
-	token: string,
-): Promise<AdminBooking[]> {
+export async function fetchAllBookings(token: string): Promise<AdminBooking[]> {
 	const res = await fetch(`${API_URL}/bookings`, {
 		headers: { Authorization: `Bearer ${token}` },
 	});
