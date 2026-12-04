@@ -6,6 +6,9 @@ import type { NewBooking } from "../types/booking.js";
 // Validates and narrows an unknown request body into a NewBooking,
 // or returns null if any required field is missing/wrong type.
 export function parseNewBooking(body: unknown): NewBooking | null {
+	if (body === null || typeof body !== "object") {
+		return null;
+	}
 	const { resourceId, name, email, startsAt, endsAt } =
 		body as Partial<NewBooking>;
 
