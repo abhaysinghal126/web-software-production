@@ -49,10 +49,13 @@ Open the URL Vite prints (http://localhost:5173).
 The office-manager area is its own page at `/admin` (or the **Office manager**
 link in the header). Login: `admin` / `admin123`.
 
+## Deployment
+
+See [RUNBOOK.md](RUNBOOK.md) — Docker Compose stack, environments, CI/CD,
+and rollback procedure.
+
 ## TODO
 
-- deploy it somewhere
-- tests?
 - !! when we put nginx in front, remember to turn on the SPA routing redirect —
   otherwise refreshing on `/admin` 404s. ran out of time, you'll figure it out 😅
   — the last dev
